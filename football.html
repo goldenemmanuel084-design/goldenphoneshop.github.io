@@ -137,13 +137,13 @@
     .fan-chat-heading strong,.fan-chat-heading span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .fan-chat-heading strong{font-size:.95rem}
     .fan-chat-heading span{margin-top:.12rem;color:#d9f3ef;font-size:.66rem}
-    #chatPanel.fan-chat-surface .fan-chat-wallpaper-row{flex:0 0 auto;margin:0;padding:.45rem .65rem;background:#11151b}
     #chatPanel.fan-chat-surface #replyContext{flex:0 0 auto;margin:0;border:0;border-radius:0;border-bottom:1px solid #29313a;background:#171b21}
     #chatPanel.fan-chat-surface #matchChat{flex:1 1 auto;min-height:0;overflow-y:auto;border-radius:0;background-color:#0b0d12;padding:.7rem;scrollbar-gutter:stable}
     #chatPanel.fan-chat-surface #chatRecordStatus{flex:0 0 auto;min-height:0;margin:0;padding:0 .65rem;background:#11151b}
-    #chatPanel.fan-chat-surface #chatForm{flex:0 0 auto;display:flex;align-items:flex-end;gap:.4rem;margin:0;padding:.55rem max(.55rem,env(safe-area-inset-right)) max(.55rem,env(safe-area-inset-bottom)) max(.55rem,env(safe-area-inset-left));border-top:1px solid #29313a;background:#11151b}
+    #chatPanel.fan-chat-surface #chatForm{flex:0 0 auto;display:flex;align-items:flex-end;gap:.4rem;min-width:0;margin:0;padding:.55rem max(.55rem,env(safe-area-inset-right)) max(.85rem,env(safe-area-inset-bottom)) max(.55rem,env(safe-area-inset-left));border-top:1px solid #29313a;background:#0b0d12}
     #chatPanel.fan-chat-surface #chatMessage{min-width:0;flex:1;min-height:44px;border:0;border-radius:1.35rem;background:#20252d;padding:.75rem .9rem;color:#fff}
     #chatPanel.fan-chat-surface #voiceRecordButton{flex:0 0 auto}
+    #chatPanel.fan-chat-surface #chatForm button[type="submit"]{min-height:44px;flex:0 0 auto;padding:.72rem .82rem;border-radius:999px;font-size:.78rem;font-weight:900;letter-spacing:.01em}
     .fan-photo-picker{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #3a4551;border-radius:50%;background:#20262e;color:#fff;cursor:pointer;font-size:1.05rem}
     .fan-photo-preview{position:relative;display:none;flex:0 0 auto;padding:.55rem .65rem;background:#11151b;border-top:1px solid #29313a}
     .fan-photo-preview:not(.hidden){display:flex;align-items:center;gap:.65rem}
@@ -365,7 +365,6 @@
           <button class="secondary small" id="fanChatHeaderWallpaperButton" type="button">🖼️</button>
         </header>
         <input id="fanChatWallpaperInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
-        <div class="row fan-chat-wallpaper-row" style="justify-content:flex-end"><button class="secondary small" id="fanChatWallpaperButton" type="button">🖼️ Wallpaper</button></div>
         <div id="replyContext" class="hidden card" style="margin-bottom:.6rem"></div>
         <div id="matchChat" class="chat"></div>
         <div id="chatRecordStatus" class="muted small"></div>
@@ -5423,7 +5422,6 @@
       matchChat.style.backgroundPosition=value?"center":"";
       matchChat.style.backgroundRepeat=value?"no-repeat":"";
     }
-    fanChatWallpaperButton.onclick=()=>currentUser?fanChatWallpaperInput.click():openAuth();
     fanChatHeaderWallpaperButton.onclick =
       () => currentUser ? fanChatWallpaperInput.click() : openAuth();
     fanChatWallpaperInput.onchange=event=>{

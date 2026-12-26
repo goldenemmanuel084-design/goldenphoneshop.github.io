@@ -486,6 +486,9 @@ test("football channels provide responsive directory, creation, and member contr
  assert.match(html, /channelMediaSpeed/);
  assert.match(html, /channelMediaSave/);
  assert.match(html, /stagePanels\.fan-chat-overlay/);
+ assert.match(html, /#chatPanel\.fan-chat-surface #chatForm button\[type="submit"\]/);
+ assert.doesNotMatch(html, /id="fanChatWallpaperButton"/);
+ assert.match(html, /id="fanChatHeaderWallpaperButton"/);
  assert.match(html, /height:100dvh/);
  assert.match(html, /id="fanChatPhotoInput"/);
  assert.match(html, /accept="image\/\*"/);
