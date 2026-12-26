@@ -481,6 +481,14 @@ test("football channels provide responsive directory, creation, and member contr
  assert.match(html, /channelMediaScrubber/);
  assert.match(html, /channelMediaSpeed/);
  assert.match(html, /channelMediaSave/);
+ assert.match(html, /stagePanels\.fan-chat-overlay/);
+ assert.match(html, /height:100dvh/);
+ assert.match(html, /id="fanChatPhotoInput"/);
+ assert.match(html, /accept="image\/\*"/);
+ assert.match(html, /Pictures only: choose a JPG, PNG, WebP, or GIF image\. Videos are not supported\./);
+ assert.match(html, /parseFanChatMessage/);
+ assert.match(html, /__FAN_IMAGE__:/);
+ assert.match(html, /community-media\/\$\{currentUser\.uid\}\/\$\{selectedMatch\.id\}/);
  assert.doesNotMatch(
    html.slice(html.indexOf("function renderFootballChannelDetail"), html.indexOf("function subscribeFootballChannelContent")),
    /channel-detail-head|channel-detail-info/

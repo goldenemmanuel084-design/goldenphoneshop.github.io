@@ -127,6 +127,30 @@
     .channel-media-footer{display:flex;align-items:center;justify-content:space-around;gap:1rem;min-height:64px;padding:.65rem max(.75rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));background:#000}
     .channel-media-footer button{display:grid;place-items:center;width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:1.2rem}
     body.channel-media-open{overflow:hidden}
+    body.fan-chat-open{overflow:hidden}
+    #stagePanels.fan-chat-overlay{position:fixed;inset:0;z-index:2500;width:100%;height:100dvh;max-width:none;min-height:0;overflow:hidden;border:0;border-radius:0;background:#0b0d12;padding:0!important}
+    #stagePanels.fan-chat-overlay #chatPanel{display:flex!important;height:100dvh;min-height:0;flex-direction:column;background:#0b0d12;color:#f3f5f7;padding:0!important}
+    .fan-chat-header{display:flex;flex:0 0 auto;align-items:center;gap:.65rem;min-height:68px;padding:max(.65rem,env(safe-area-inset-top)) .75rem .65rem;background:#075e54;color:#fff}
+    .fan-chat-back{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border:0;background:transparent;color:#fff;font-size:1.65rem}
+    .fan-chat-avatar{display:grid;place-items:center;width:42px;height:42px;flex:0 0 auto;border:2px solid #ffffff55;border-radius:50%;background:#128c7e;font-size:1rem}
+    .fan-chat-heading{min-width:0;flex:1}
+    .fan-chat-heading strong,.fan-chat-heading span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fan-chat-heading strong{font-size:.95rem}
+    .fan-chat-heading span{margin-top:.12rem;color:#d9f3ef;font-size:.66rem}
+    #chatPanel.fan-chat-surface .fan-chat-wallpaper-row{flex:0 0 auto;margin:0;padding:.45rem .65rem;background:#11151b}
+    #chatPanel.fan-chat-surface #replyContext{flex:0 0 auto;margin:0;border:0;border-radius:0;border-bottom:1px solid #29313a;background:#171b21}
+    #chatPanel.fan-chat-surface #matchChat{flex:1 1 auto;min-height:0;overflow-y:auto;border-radius:0;background-color:#0b0d12;padding:.7rem;scrollbar-gutter:stable}
+    #chatPanel.fan-chat-surface #chatRecordStatus{flex:0 0 auto;min-height:0;margin:0;padding:0 .65rem;background:#11151b}
+    #chatPanel.fan-chat-surface #chatForm{flex:0 0 auto;display:flex;align-items:flex-end;gap:.4rem;margin:0;padding:.55rem max(.55rem,env(safe-area-inset-right)) max(.55rem,env(safe-area-inset-bottom)) max(.55rem,env(safe-area-inset-left));border-top:1px solid #29313a;background:#11151b}
+    #chatPanel.fan-chat-surface #chatMessage{min-width:0;flex:1;min-height:44px;border:0;border-radius:1.35rem;background:#20252d;padding:.75rem .9rem;color:#fff}
+    #chatPanel.fan-chat-surface #voiceRecordButton{flex:0 0 auto}
+    .fan-photo-picker{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #3a4551;border-radius:50%;background:#20262e;color:#fff;cursor:pointer;font-size:1.05rem}
+    .fan-photo-preview{position:relative;display:none;flex:0 0 auto;padding:.55rem .65rem;background:#11151b;border-top:1px solid #29313a}
+    .fan-photo-preview:not(.hidden){display:flex;align-items:center;gap:.65rem}
+    .fan-photo-preview img{width:58px;height:58px;border:1px solid #3a4551;border-radius:.65rem;object-fit:cover;background:#000}
+    .fan-photo-preview button{margin-left:auto;border:1px solid #5b2630;border-radius:999px;background:#31151b;color:#ffb7be}
+    .fan-photo-status{flex:0 0 auto;margin:0;padding:0 .65rem;background:#11151b;color:#f4a7ad;font-size:.68rem}
+    .fan-message-photo{display:block;width:min(100%,360px);max-height:360px;margin-top:.45rem;border-radius:.65rem;background:#000;object-fit:contain}
     @media(max-width:760px){.official-video-composer-grid{grid-template-columns:1fr}.official-video-thumb{height:125px}.official-video-sound-button{min-width:44px}}
     @media(max-width:760px){.top>nav .marketplace-link{display:none}.brand-cluster{gap:.25rem}.brand .header-spinner{display:none}.brand>span{max-width:64px}.top .header-cart{width:28px;height:28px;font-size:.78rem}.user-box{padding:.12rem}.header-icon{width:26px;height:26px;font-size:.72rem}.user-box #accountButton.account-user-chip{padding:.15rem}.user-box .account-user-name{max-width:44px}.user-box .account-user-avatar{width:24px;height:24px}}
     .football-brand-showcase{margin:0!important;padding-bottom:.75rem;border-radius:0!important}
@@ -334,12 +358,22 @@
       </div>
       <div id="statsPanel" class="hidden"><h3>Statistics & lineups</h3><div id="statsContent" class="content-grid"></div></div>
       <div id="chatPanel" class="hidden">
+        <header class="fan-chat-header">
+          <button id="closeFanChat" class="fan-chat-back" type="button" aria-label="Back to match">‹</button>
+          <span class="fan-chat-avatar" aria-hidden="true">⚽</span>
+          <div class="fan-chat-heading"><strong id="fanChatTitle">Fan Chat</strong><span id="fanChatSubtitle">Match discussion</span></div>
+          <button class="secondary small" id="fanChatHeaderWallpaperButton" type="button">🖼️</button>
+        </header>
         <input id="fanChatWallpaperInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
-        <div class="row" style="justify-content:flex-end;margin-bottom:.5rem"><button class="secondary small" id="fanChatWallpaperButton" type="button">🖼️ Wallpaper</button></div>
+        <div class="row fan-chat-wallpaper-row" style="justify-content:flex-end"><button class="secondary small" id="fanChatWallpaperButton" type="button">🖼️ Wallpaper</button></div>
         <div id="replyContext" class="hidden card" style="margin-bottom:.6rem"></div>
         <div id="matchChat" class="chat"></div>
         <div id="chatRecordStatus" class="muted small"></div>
+        <div id="fanChatPhotoPreview" class="fan-photo-preview hidden"></div>
+        <p id="fanChatPhotoStatus" class="fan-photo-status" role="status" aria-live="polite"></p>
         <form class="row" id="chatForm" style="margin-top:.7rem">
+          <label class="fan-photo-picker" for="fanChatPhotoInput" title="Add photo" aria-label="Add photo"><span aria-hidden="true">🖼️</span></label>
+          <input id="fanChatPhotoInput" class="hidden" type="file" accept="image/*">
           <input id="chatMessage" maxlength="299" placeholder="Comment on the match…">
           <button id="voiceRecordButton" class="secondary" type="button" aria-label="Record voice note">🎙️</button>
           <button class="primary" type="submit">Send</button>
@@ -588,6 +622,8 @@
     let footballChannelPostDocs = [];
     let footballChannelChatDocs = [];
     let footballSharedChannelOpened = false;
+    let fanChatPendingPhoto = null;
+    let fanChatPhotoObjectUrl = "";
     let channelVideoObserver = null;
     let channelVideoScrollRoot = null;
     let channelVideoFallbackFrame = 0;
@@ -1136,6 +1172,7 @@
     }
     function openFootballChannels() {
       activeStageTab = "channels";
+      syncFanChatFullscreen();
       document.body.classList.add("channels-open");
       channelsView.classList.remove("hidden");
       channelsTab.classList.add("active");
@@ -3899,6 +3936,7 @@
       document.querySelectorAll("[data-stage-tab]").forEach(item => item.classList.toggle("active", item === button));
       ["pitch","stats","chat","challenges"].forEach(name => document.getElementById(`${name}Panel`).classList.toggle("hidden", name !== activeStageTab));
       stagePanels.hidden = activeStageTab === "video" || !selectedMatch;
+      syncFanChatFullscreen();
       officialVideosPanel.classList.toggle("hidden", activeStageTab !== "video");
       renderStageMode();
       if (activeStageTab === "challenges") loadFanChallenges();
@@ -3914,6 +3952,25 @@
         loadLiveDetails();
       }
     });
+    function syncFanChatFullscreen() {
+      const open = activeStageTab === "chat" && Boolean(selectedMatch);
+      stagePanels.classList.toggle("fan-chat-overlay", open);
+      chatPanel.classList.toggle("fan-chat-surface", open);
+      document.body.classList.toggle("fan-chat-open", open);
+      if (open && selectedMatch) {
+        const home = selectedMatch.teams?.home?.name || "Home";
+        const away = selectedMatch.teams?.away?.name || "Away";
+        fanChatTitle.textContent = `${home} vs ${away}`;
+        fanChatSubtitle.textContent = selectedMatch.league?.name
+          ? `${selectedMatch.league.name} · Fan Chat`
+          : "Match discussion";
+        requestAnimationFrame(() => {
+          matchChat.scrollTop = matchChat.scrollHeight;
+        });
+      }
+    }
+    closeFanChat.onclick = () =>
+      document.querySelector('[data-stage-tab="pitch"]')?.click();
     channelsTab.onclick = openFootballChannels;
     createChannelButton.onclick = openCreateChannelModal;
     closeCreateChannel.onclick = closeCreateChannelModal;
@@ -4826,6 +4883,7 @@
         if (!youtubeId || !officialVideoYoutubeEmbeddable(video)) {
           activeOfficialVideo = { ...video };
           activeStageTab = "video";
+          syncFanChatFullscreen();
           closeFootballChannels();
           officialVideosPanel.classList.remove("hidden");
           stagePanels.hidden = true;
@@ -4841,6 +4899,7 @@
       }
       activeOfficialVideo = { ...video };
       activeStageTab = "video";
+      syncFanChatFullscreen();
       closeFootballChannels();
       document.querySelectorAll("[data-stage-tab]").forEach(button =>
         button.classList.toggle("active", button.dataset.stageTab === "video"));
@@ -5035,11 +5094,13 @@
           .filter(doc => !blockedFootballUserIds.has(doc.data().authorId))
           .map(doc => {
           const msg = doc.data(); const own = msg.authorId === currentUser?.uid;
-          const displayed=fanMessageDisplayText(doc.id,msg.text||"");
+          const parsed = parseFanChatMessage(msg.text || "");
+          const displayed=fanMessageDisplayText(doc.id, parsed.text);
           const createdAtMs=msg.createdAt?.toMillis?.()||0;
-          return `<div id="message-${escapeHtml(doc.id)}" class="msg ${own ? "mine" : ""}" data-message-context="${encodeURIComponent(JSON.stringify({id:doc.id,authorId:msg.authorId||"",authorName:msg.authorName||"",text:displayed,voicePath:msg.voicePath||"",createdAtMs}))}">
+          return `<div id="message-${escapeHtml(doc.id)}" class="msg ${own ? "mine" : ""}" data-message-context="${encodeURIComponent(JSON.stringify({id:doc.id,authorId:msg.authorId||"",authorName:msg.authorName||"",text:displayed,imagePath:parsed.imagePath,voicePath:msg.voicePath||"",createdAtMs}))}">
             ${msg.replyTo ? `<button type="button" class="reply" onclick="jumpToMessage('${escapeHtml(msg.replyTo.id)}')"><strong>${escapeHtml(msg.replyTo.senderName)}</strong><br>${escapeHtml(msg.replyTo.textPreview)}</button>` : ""}
             <strong>${escapeHtml(msg.authorName)}</strong> ${vipProfileCache.get(msg.authorId) ? '<span class="vip-badge">VIP</span>' : ""}${msg.edited ? '<span class="channel-message-edited">(edited)</span>' : ""}<br>${displayed ? `<span data-fan-message-text>${escapeHtml(displayed)}</span>` : ""}
+            ${parsed.imagePath ? `<img class="fan-message-photo" data-fan-image-path="${escapeHtml(parsed.imagePath)}" alt="Fan chat photo" loading="lazy">` : ""}
             ${msg.voicePath ? `<audio controls preload="none" class="voice-wave" data-voice-path="${escapeHtml(msg.voicePath)}"></audio>` : ""}
             <div class="fan-reaction-counts" data-fan-reactions="${escapeHtml(doc.id)}">${fanMessageReactionHtml(doc.id)}</div>
           </div>`;
@@ -5048,11 +5109,29 @@
           try { audio.src = await storage.ref(audio.dataset.voicePath).getDownloadURL(); }
           catch (error) { console.error("Unable to load match voice note.", error); }
         });
+        matchChat.querySelectorAll("[data-fan-image-path]").forEach(async image => {
+          try {
+            image.src = await storage.ref(image.dataset.fanImagePath).getDownloadURL();
+          } catch (error) {
+            console.error("Unable to load Fan Chat photo.", error);
+            image.outerHTML = '<span class="fan-photo-status">Photo unavailable.</span>';
+          }
+        });
         matchChat.querySelectorAll("[data-message-context]").forEach(enableFanMessageMenu);
         matchChat.scrollTop = matchChat.scrollHeight;
       });
     }
     function closeFanMessageMenus(){fanMessageMenu.classList.add("hidden");fanMessageMoreMenu.classList.add("hidden")}
+    function parseFanChatMessage(value) {
+      const text = String(value || "");
+      const match = text.match(
+        /^__FAN_IMAGE__:(community-media\/[A-Za-z0-9_.\/-]+)\n?/
+      );
+      return {
+        imagePath: match?.[1] || "",
+        text: match ? text.slice(match[0].length) : text
+      };
+    }
     function fanMessageStateKey(){
       return `goldenEagle_fanMessageState:${currentUser?.uid||"guest"}:${selectedMatch?.id||"none"}`;
     }
@@ -5148,7 +5227,9 @@
         try{
           await db.collection("match_chats").doc(String(selectedMatch.id))
             .collection("messages").doc(message.id).update({
-              text,
+              text: message.imagePath
+                ? `__FAN_IMAGE__:${message.imagePath}\n${text}`
+                : text,
               edited:true,
               editedAt:firebase.firestore.FieldValue.serverTimestamp(),
               editedBy:currentUser.uid
@@ -5189,11 +5270,22 @@
       if (!currentUser) return openAuth();
       const submit=event.currentTarget.querySelector('button[type="submit"]');
       if(submit.disabled)return;
-      const text = chatMessage.value.trim();
-      if (!selectedMatch || (!text && !recordChunks.length)) return;
-      if (text.length >= 300) return;
+      const typedText = chatMessage.value.trim();
+      if (!selectedMatch || (!typedText && !recordChunks.length && !fanChatPendingPhoto)) return;
+      if (typedText.length >= 300) return;
       submit.disabled=true;
+      let uploadedPhotoRef = null;
       try{
+        let text = typedText;
+        if (fanChatPendingPhoto) {
+          const uploaded = await uploadFanChatPhoto(fanChatPendingPhoto);
+          uploadedPhotoRef = uploaded.ref;
+          const marker = `__FAN_IMAGE__:${uploaded.path}\n`;
+          if (marker.length + text.length >= 300) {
+            text = text.slice(0, 299 - marker.length);
+          }
+          text = `${marker}${text}`;
+        }
         const authorName = currentProfileName ||
           currentUser.displayName ||
           currentUser.email?.split("@")[0] ||
@@ -5203,10 +5295,79 @@
           ...(replyTarget ? {replyTo:replyTarget} : {})
         });
         chatMessage.value=""; clearReply();
+        clearFanChatPhoto();
       }catch(error){
+        if (uploadedPhotoRef) await uploadedPhotoRef.delete().catch(() => {});
         alert(error.message||"The message could not be sent.");
       }finally{submit.disabled=false}
     }
+    function clearFanChatPhoto() {
+      if (fanChatPhotoObjectUrl) URL.revokeObjectURL(fanChatPhotoObjectUrl);
+      fanChatPhotoObjectUrl = "";
+      fanChatPendingPhoto = null;
+      fanChatPhotoInput.value = "";
+      fanChatPhotoPreview.replaceChildren();
+      fanChatPhotoPreview.classList.add("hidden");
+      fanChatPhotoStatus.textContent = "";
+    }
+    function previewFanChatPhoto(file) {
+      const allowed = {
+        "image/jpeg": ["jpg", "jpeg"],
+        "image/png": ["png"],
+        "image/webp": ["webp"],
+        "image/gif": ["gif"]
+      };
+      const extension = String(file?.name || "").split(".").pop().toLowerCase();
+      const mime = String(file?.type || "").toLowerCase();
+      if (!allowed[mime] || !allowed[mime].includes(extension) || file.size <= 0) {
+        fanChatPhotoStatus.textContent =
+          "Pictures only: choose a JPG, PNG, WebP, or GIF image. Videos are not supported.";
+        fanChatPhotoInput.value = "";
+        return false;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        fanChatPhotoStatus.textContent = "Choose a picture smaller than 5 MB.";
+        fanChatPhotoInput.value = "";
+        return false;
+      }
+      if (fanChatPhotoObjectUrl) URL.revokeObjectURL(fanChatPhotoObjectUrl);
+      fanChatPendingPhoto = file;
+      fanChatPhotoObjectUrl = URL.createObjectURL(file);
+      fanChatPhotoPreview.innerHTML =
+        `<img src="${fanChatPhotoObjectUrl}" alt="Fan chat photo preview"><span class="muted small">${escapeHtml(file.name)}</span><button type="button" id="removeFanChatPhoto">Remove</button>`;
+      fanChatPhotoPreview.classList.remove("hidden");
+      fanChatPhotoStatus.textContent = "";
+      document.getElementById("removeFanChatPhoto").onclick = clearFanChatPhoto;
+      return true;
+    }
+    async function uploadFanChatPhoto(file) {
+      const previewValid = previewFanChatPhoto(file);
+      if (!previewValid) {
+        throw new Error(fanChatPhotoStatus.textContent || "Choose a valid picture.");
+      }
+      const contentType = String(file.type || "").toLowerCase();
+      const extension = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/gif": "gif"
+      }[contentType];
+      const filename =
+        `fan_${Date.now()}_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}.${extension}`;
+      const path =
+        `community-media/${currentUser.uid}/${selectedMatch.id}/${filename}`;
+      const ref = storage.ref(path);
+      const snapshot = await ref.put(file, { contentType });
+      if (String(snapshot.metadata?.contentType || "").toLowerCase() !== contentType) {
+        await ref.delete().catch(() => {});
+        throw new Error("The selected picture has an invalid image content type.");
+      }
+      return { ref, path };
+    }
+    fanChatPhotoInput.onchange = event => {
+      const file = event.target.files?.[0];
+      if (file) previewFanChatPhoto(file);
+    };
     voiceRecordButton.onclick = async () => {
       if (!currentUser) return openAuth();
       if (!selectedMatch) return;
@@ -5250,6 +5411,8 @@
       matchChat.style.backgroundRepeat=value?"no-repeat":"";
     }
     fanChatWallpaperButton.onclick=()=>currentUser?fanChatWallpaperInput.click():openAuth();
+    fanChatHeaderWallpaperButton.onclick =
+      () => currentUser ? fanChatWallpaperInput.click() : openAuth();
     fanChatWallpaperInput.onchange=event=>{
       if(!currentUser)return openAuth();
       const file=event.target.files?.[0];if(!file)return;
