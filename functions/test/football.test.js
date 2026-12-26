@@ -433,7 +433,8 @@ test("football channels provide responsive directory, creation, and member contr
  assert.match(html, /id="channelsTab"/);
  assert.match(html, /id="channelsView"/);
  assert.match(html, /id="channelDirectory"/);
- assert.match(html, /class="match-fan-chat"/);
+ assert.match(html, /class="match-detail-fan-chat"/);
+ assert.doesNotMatch(html, /class="match-fan-chat"/);
  assert.match(html, /openMatchFanChat/);
  assert.match(html, /data-stage-tab="chat"/);
  assert.match(html, /id="createChannelForm"/);
