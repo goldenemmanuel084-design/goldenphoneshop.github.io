@@ -127,6 +127,7 @@
     .channel-media-footer{display:flex;align-items:center;justify-content:space-around;gap:1rem;min-height:64px;padding:.65rem max(.75rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));background:#000}
     .channel-media-footer button{display:grid;place-items:center;width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:1.2rem}
     body.channel-media-open{overflow:hidden}
+    body.fan-photo-open{overflow:hidden}
     body.fan-chat-open{overflow:hidden}
     #stagePanels.fan-chat-overlay{position:fixed;inset:0;z-index:2500;width:100%;height:100dvh;max-width:none;min-height:0;overflow:hidden;border:0;border-radius:0;background:#0b0d12;padding:0!important}
     #stagePanels.fan-chat-overlay #chatPanel{display:flex!important;height:100dvh;min-height:0;flex-direction:column;background:#0b0d12;color:#f3f5f7;padding:0!important}
@@ -151,6 +152,26 @@
     .fan-photo-preview button{margin-left:auto;border:1px solid #5b2630;border-radius:999px;background:#31151b;color:#ffb7be}
     .fan-photo-status{flex:0 0 auto;margin:0;padding:0 .65rem;background:#11151b;color:#f4a7ad;font-size:.68rem}
     .fan-message-photo{display:block;width:min(100%,360px);max-height:360px;margin-top:.45rem;border-radius:.65rem;background:#000;object-fit:contain}
+    .fan-sender-row{display:flex;align-items:center;min-width:0;gap:.4rem}
+    .fan-sender-avatar{display:grid;width:28px;height:28px;flex:0 0 28px;place-items:center;overflow:hidden;border:1px solid #4c5a6b;border-radius:50%;background:#28313d;color:#fff;font-size:.68rem;font-weight:900;object-fit:cover}
+    .fan-own-actions{margin-left:auto}
+    .fan-own-actions button{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:#b9c3cf;font-size:.9rem}
+    .fan-audio-player{display:flex;align-items:center;gap:.4rem;min-width:min(260px,100%);max-width:100%;margin-top:.35rem;border:1px solid #35404b;border-radius:.75rem;background:#171b21;padding:.45rem;color:#fff}
+    .fan-audio-player button{display:grid;place-items:center;width:32px;height:32px;flex:0 0 auto;border:0;border-radius:50%;background:#075e54;color:#fff}
+    .fan-audio-player input{min-width:65px;flex:1;accent-color:#20b08a}
+    .fan-audio-time{white-space:nowrap;color:#b9c3cf;font-size:.58rem;font-variant-numeric:tabular-nums}
+    .fan-voice-preview{display:flex;align-items:center;gap:.45rem;flex:0 0 auto;margin:0;padding:.55rem .65rem;border-top:1px solid #29313a;background:#11151b}
+    .fan-voice-preview[hidden]{display:none!important}
+    .fan-voice-preview button.secondary{flex:0 0 auto}
+    .fan-voice-preview .fan-audio-player{flex:1;min-width:0}
+    .fan-photo-viewer{position:fixed;inset:0;z-index:2800;display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:100%;height:100dvh;background:#000;color:#fff}
+    .fan-photo-viewer[hidden]{display:none!important}
+    .fan-photo-viewer-head,.fan-photo-viewer-footer{display:flex;align-items:center;gap:.6rem;padding:max(.65rem,env(safe-area-inset-top)) .75rem .65rem;background:#000}
+    .fan-photo-viewer-head button,.fan-photo-viewer-footer button{border:1px solid #394350;border-radius:999px;background:#171b21;padding:.5rem .75rem;color:#fff}
+    .fan-photo-viewer-head strong{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+    .fan-photo-viewer-stage{display:grid;min-height:0;place-items:center;overflow:hidden;background:#000}
+    .fan-photo-viewer-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+    .fan-photo-viewer-footer{justify-content:center;padding:.65rem max(.75rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left))}
     .fan-follow-button{display:inline-flex;align-items:center;margin-left:.45rem;border:1px solid #4b5665;border-radius:999px;background:#20262e;padding:.18rem .45rem;color:#dce4ee;font-size:.6rem;font-weight:800;vertical-align:middle}
     .fan-follow-button.is-following{border-color:#b99131;background:#2b2515;color:#f5d36b}
     .fan-follow-button.is-friend{border-color:#2f8e69;background:#102d25;color:#7ee2b8}
@@ -374,6 +395,7 @@
         <div id="matchChat" class="chat"></div>
         <div id="chatRecordStatus" class="muted small"></div>
         <div id="fanChatPhotoPreview" class="fan-photo-preview hidden"></div>
+        <div id="fanChatVoicePreview" class="fan-voice-preview" hidden></div>
         <p id="fanChatPhotoStatus" class="fan-photo-status" role="status" aria-live="polite"></p>
         <form class="row" id="chatForm" style="margin-top:.7rem">
           <label class="fan-photo-picker" for="fanChatPhotoInput" title="Add photo" aria-label="Add photo"><span aria-hidden="true">🖼️</span></label>
@@ -494,6 +516,11 @@
   </div>
 
   <div id="fanMessageMenu" class="fixed hidden z-[120] w-[min(360px,calc(100vw-24px))] rounded-2xl border border-darkBorder bg-[var(--card)] p-2 shadow-2xl" role="menu" aria-label="Fan message actions"></div>
+  <div id="fanPhotoViewer" class="fan-photo-viewer" hidden role="dialog" aria-modal="true" aria-labelledby="fanPhotoViewerTitle">
+    <header class="fan-photo-viewer-head"><button id="closeFanPhotoViewer" type="button" aria-label="Close photo">‹</button><strong id="fanPhotoViewerTitle">Fan Chat photo</strong><span></span></header>
+    <div class="fan-photo-viewer-stage"><img id="fanPhotoViewerImage" alt="Fan Chat photo"></div>
+    <footer class="fan-photo-viewer-footer"><button id="downloadFanPhoto" type="button">Download</button><button id="shareFanPhoto" type="button">Share</button></footer>
+  </div>
   <div id="fanMessageMoreMenu" class="fixed hidden z-[121] min-w-36 rounded-xl border border-darkBorder bg-[var(--card)] p-2 shadow-2xl" role="menu" aria-label="More fan message actions"></div>
 
   <div id="vipModal" class="modal" hidden aria-hidden="true">
@@ -628,6 +655,10 @@
     let footballSharedChannelOpened = false;
     let fanChatPendingPhoto = null;
     let fanChatPhotoObjectUrl = "";
+    let fanChatPendingVoice = null;
+    let fanChatVoiceObjectUrl = "";
+    const fanChatProfileCache = new Map();
+    let activeFanPhoto = null;
     const fanChatFollowingIds = new Set();
     const fanChatFollowerIds = new Set();
     let fanChatFollowingUnsubscribe = null;
@@ -5203,12 +5234,21 @@
           .filter(id => typeof id === "string"))];
         if (currentUser) {
           await Promise.all(authorIds.map(async uid => {
-            if (vipProfileCache.has(uid)) return;
+            if (vipProfileCache.has(uid) && fanChatProfileCache.has(uid)) return;
             const profile = await db.collection("users").doc(uid).get();
             const data = profile.data() || {};
             const expiresAt = data.vipExpiresAt?.toMillis?.() || Date.parse(data.vipExpiresAt);
             vipProfileCache.set(uid, data.vipActive === true &&
               Number.isFinite(expiresAt) && expiresAt > Date.now());
+            fanChatProfileCache.set(uid, {
+              name: data.name || "",
+              photo: [
+                data.photoURL, data.avatarUrl, data.avatarURL, data.profilePhotoUrl,
+                data.profilePicture, data.photoUrl
+              ].map(value => String(value || "").trim()).find(value =>
+                /^https:\/\//i.test(value)) || "",
+              path: data.profilePhotoPath || ""
+            });
           }));
         }
         matchChat.innerHTML = snapshot.docs
@@ -5218,27 +5258,51 @@
           const parsed = parseFanChatMessage(msg.text || "");
           const displayed=fanMessageDisplayText(doc.id, parsed.text);
           const createdAtMs=msg.createdAt?.toMillis?.()||0;
+          const profile = fanChatProfileCache.get(msg.authorId) || {};
+          const initial = String(profile.name || msg.authorName || "M").charAt(0).toUpperCase();
           return `<div id="message-${escapeHtml(doc.id)}" class="msg ${own ? "mine" : ""}" data-message-context="${encodeURIComponent(JSON.stringify({id:doc.id,authorId:msg.authorId||"",authorName:msg.authorName||"",text:displayed,imagePath:parsed.imagePath,voicePath:msg.voicePath||"",createdAtMs}))}">
             ${msg.replyTo ? `<button type="button" class="reply" onclick="jumpToMessage('${escapeHtml(msg.replyTo.id)}')"><strong>${escapeHtml(msg.replyTo.senderName)}</strong><br>${escapeHtml(msg.replyTo.textPreview)}</button>` : ""}
-            <strong>${escapeHtml(msg.authorName)}</strong>${msg.authorId && msg.authorId !== currentUser?.uid ? `<button class="fan-follow-button" type="button" data-fan-follow-uid="${escapeHtml(msg.authorId)}" data-fan-follow-name="${escapeHtml(msg.authorName || "Marketplace member")}">${fanChatRelationshipLabel(msg.authorId)}</button>` : ""} ${vipProfileCache.get(msg.authorId) ? '<span class="vip-badge">VIP</span>' : ""}${msg.edited ? '<span class="channel-message-edited">(edited)</span>' : ""}<br>${displayed ? `<span data-fan-message-text>${escapeHtml(displayed)}</span>` : ""}
+            <div class="fan-sender-row"><span class="fan-sender-avatar" data-fan-avatar-uid="${escapeHtml(msg.authorId || "")}" data-fan-avatar-path="${escapeHtml(profile.path || "")}" data-fan-avatar-url="${escapeHtml(profile.photo || "")}">${escapeHtml(initial)}</span><strong>${escapeHtml(msg.authorName)}</strong>${msg.authorId && msg.authorId !== currentUser?.uid ? `<button class="fan-follow-button" type="button" data-fan-follow-uid="${escapeHtml(msg.authorId)}" data-fan-follow-name="${escapeHtml(msg.authorName || "Marketplace member")}">${fanChatRelationshipLabel(msg.authorId)}</button>` : ""} ${vipProfileCache.get(msg.authorId) ? '<span class="vip-badge">VIP</span>' : ""}${msg.edited ? '<span class="channel-message-edited">(edited)</span>' : ""}${own ? `<span class="fan-own-actions"><button type="button" data-fan-own-menu="${escapeHtml(doc.id)}" aria-label="Message actions">•••</button></span>` : ""}</div>${displayed ? `<span data-fan-message-text>${escapeHtml(displayed)}</span>` : ""}
             ${parsed.imagePath ? `<img class="fan-message-photo" data-fan-image-path="${escapeHtml(parsed.imagePath)}" alt="Fan chat photo" loading="lazy">` : ""}
-            ${msg.voicePath ? `<audio controls preload="none" class="voice-wave" data-voice-path="${escapeHtml(msg.voicePath)}"></audio>` : ""}
+            ${msg.voicePath ? `<div class="fan-audio-player" data-fan-audio-path="${escapeHtml(msg.voicePath)}"><button type="button" data-fan-audio-toggle aria-label="Play voice note">▶</button><input type="range" min="0" max="100" value="0" step=".1" data-fan-audio-progress aria-label="Voice note progress"><span class="fan-audio-time" data-fan-audio-time>0:00 / 0:00</span><audio preload="metadata"></audio></div>` : ""}
             <div class="fan-reaction-counts" data-fan-reactions="${escapeHtml(doc.id)}">${fanMessageReactionHtml(doc.id)}</div>
           </div>`;
         }).join("");
-        matchChat.querySelectorAll("[data-voice-path]").forEach(async audio => {
-          try { audio.src = await storage.ref(audio.dataset.voicePath).getDownloadURL(); }
-          catch (error) { console.error("Unable to load match voice note.", error); }
+        matchChat.querySelectorAll("[data-fan-avatar-uid]").forEach(async avatar => {
+          let url = avatar.dataset.fanAvatarUrl;
+          try {
+            if (!url && avatar.dataset.fanAvatarPath) {
+              url = await storage.ref(avatar.dataset.fanAvatarPath).getDownloadURL();
+            }
+            if (url && avatar.isConnected) {
+              const image = document.createElement("img");
+              image.src = url;
+              image.alt = "";
+              image.className = "fan-sender-avatar";
+              avatar.replaceWith(image);
+            }
+          } catch (error) {
+            console.warn("Fan Chat profile avatar could not load.", error);
+          }
         });
         matchChat.querySelectorAll("[data-fan-image-path]").forEach(async image => {
           try {
             image.src = await storage.ref(image.dataset.fanImagePath).getDownloadURL();
+            image.onclick = () => openFanPhotoViewer(image.src, "Fan Chat photo");
           } catch (error) {
             console.error("Unable to load Fan Chat photo.", error);
             image.outerHTML = '<span class="fan-photo-status">Photo unavailable.</span>';
           }
         });
         matchChat.querySelectorAll("[data-message-context]").forEach(enableFanMessageMenu);
+        matchChat.querySelectorAll("[data-fan-audio-path]").forEach(loadFanAudioPlayer);
+        matchChat.querySelectorAll("[data-fan-own-menu]").forEach(button =>
+          button.onclick = event => {
+            event.stopPropagation();
+            const bubble = button.closest("[data-message-context]");
+            showFanMessageMenu(bubble,
+              JSON.parse(decodeURIComponent(bubble.dataset.messageContext)));
+          });
         matchChat.querySelectorAll("[data-fan-follow-uid]").forEach(button =>
           button.onclick = event => {
             event.stopPropagation();
@@ -5252,6 +5316,100 @@
       });
     }
     function closeFanMessageMenus(){fanMessageMenu.classList.add("hidden");fanMessageMoreMenu.classList.add("hidden")}
+    function fanMediaDuration(value) {
+      if (!Number.isFinite(value) || value < 0) return "0:00";
+      return `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}`;
+    }
+    async function loadFanAudioPlayer(player) {
+      const audio = player.querySelector("audio");
+      const toggle = player.querySelector("[data-fan-audio-toggle]");
+      const progress = player.querySelector("[data-fan-audio-progress]");
+      const time = player.querySelector("[data-fan-audio-time]");
+      try {
+        audio.src = await storage.ref(player.dataset.fanAudioPath).getDownloadURL();
+        const sync = () => {
+          const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+          progress.max = String(duration || 100);
+          progress.value = String(audio.currentTime || 0);
+          time.textContent =
+            `${fanMediaDuration(audio.currentTime)} / ${fanMediaDuration(duration)}`;
+          toggle.textContent = audio.paused ? "▶" : "Ⅱ";
+          toggle.setAttribute("aria-label", audio.paused ? "Play voice note" : "Pause voice note");
+        };
+        toggle.onclick = event => {
+          event.stopPropagation();
+          if (audio.paused) audio.play().catch(() => {});
+          else audio.pause();
+        };
+        progress.oninput = () => {
+          audio.currentTime = Number(progress.value) || 0;
+        };
+        audio.addEventListener("loadedmetadata", sync);
+        audio.addEventListener("timeupdate", sync);
+        audio.addEventListener("play", sync);
+        audio.addEventListener("pause", sync);
+        audio.addEventListener("ended", sync);
+        sync();
+      } catch (error) {
+        console.error("Unable to load Fan Chat voice note.", error);
+        player.innerHTML = '<span class="fan-photo-status">Voice note unavailable.</span>';
+      }
+    }
+    function openFanPhotoViewer(url, title = "Fan Chat photo") {
+      if (!/^https:|^blob:/i.test(url || "")) return;
+      activeFanPhoto = { url, title };
+      fanPhotoViewerTitle.textContent = title;
+      fanPhotoViewerImage.src = url;
+      fanPhotoViewer.hidden = false;
+      document.body.classList.add("fan-photo-open");
+    }
+    function closeFanPhotoViewer() {
+      fanPhotoViewer.hidden = true;
+      fanPhotoViewerImage.removeAttribute("src");
+      activeFanPhoto = null;
+      document.body.classList.remove("fan-photo-open");
+    }
+    document.getElementById("closeFanPhotoViewer").onclick = closeFanPhotoViewer;
+    document.getElementById("downloadFanPhoto").onclick = async () => {
+      if (!activeFanPhoto) return;
+      try {
+        const response = await fetch(activeFanPhoto.url);
+        if (!response.ok) throw new Error("The photo could not be downloaded.");
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `fan-chat-${Date.now()}.${blob.type.includes("png") ? "png" : "jpg"}`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        const link = document.createElement("a");
+        link.href = activeFanPhoto?.url || "";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        if (link.href) link.click();
+        else alert(error.message || "The photo could not be downloaded.");
+      }
+    };
+    document.getElementById("shareFanPhoto").onclick = async () => {
+      if (!activeFanPhoto) return;
+      try {
+        if (navigator.canShare && navigator.share) {
+          const response = await fetch(activeFanPhoto.url);
+          const blob = await response.blob();
+          const file = new File([blob], "fan-chat-photo.jpg", { type: blob.type || "image/jpeg" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: activeFanPhoto.title, files: [file] });
+            return;
+          }
+        }
+        await navigator.clipboard.writeText(activeFanPhoto.url);
+        alert("Photo link copied.");
+      } catch (error) {
+        if (error.name !== "AbortError") alert(error.message || "The photo could not be shared.");
+      }
+    };
+
     function parseFanChatMessage(value) {
       const text = String(value || "");
       const match = text.match(
@@ -5302,7 +5460,8 @@
     }
     function showFanMessageMenu(node,message){
       const own=message.authorId===currentUser?.uid,label=fanMessageDisplayText(message.id,message.text)|| (message.voicePath?"Voice note":"Message");
-      const canEdit=(own||currentUser?.uid===OWNER_UID)&&message.text;
+      const canEdit=(own||currentUser?.uid===OWNER_UID) &&
+        (message.text || message.imagePath || message.voicePath);
       const canDelete=own||currentUser?.uid===OWNER_UID;
       const quickEmojis=["👍","❤️","😂","🔥","⚽"];
       const allEmojis=["👍","👎","❤️","😂","🤣","😊","😮","😢","😡","🔥","👏","🙏","🎉","⚽","🏆","💯","😍","🤝","🥳","😎","🤯","💪","🌟","👌"];
@@ -5342,37 +5501,77 @@
     }
     function editFanMessageInline(node,message){
       const textNode=node.querySelector("[data-fan-message-text]");
-      if(!textNode)return;
+      const attachment = node.querySelector(".fan-message-photo,[data-fan-audio-path]");
       const current=fanMessageDisplayText(message.id,message.text||"");
       const editor=document.createElement("div");
       editor.className="fan-inline-editor";
-      editor.innerHTML=`<textarea maxlength="299" class="field" rows="2">${escapeHtml(current)}</textarea><div class="row" style="justify-content:flex-end;margin-top:.35rem"><button class="secondary small" data-edit-cancel type="button">Cancel</button><button class="primary small" data-edit-save type="button">Save</button></div>`;
-      const restore=()=>editor.replaceWith(textNode);
+      editor.innerHTML=`<textarea maxlength="299" class="field" rows="2" placeholder="Edit caption…">${escapeHtml(current)}</textarea>${attachment ? `<label class="muted small">Replace attachment <input type="file" data-replace-fan-attachment accept="${message.voicePath ? "audio/webm,audio/mp4" : "image/jpeg,image/png,image/webp,image/gif"}"></label><label class="muted small"><input type="checkbox" data-remove-fan-attachment> Remove attachment</label>` : ""}<div class="row" style="justify-content:flex-end;margin-top:.35rem"><button class="secondary small" data-edit-cancel type="button">Cancel</button><button class="primary small" data-edit-save type="button">Save</button></div>`;
+      const anchor = textNode || attachment || node.querySelector(".fan-reaction-counts");
+      if (!anchor) return;
+      const restore=()=>editor.replaceWith(textNode || anchor);
       editor.querySelector("[data-edit-cancel]").onclick=restore;
       editor.querySelector("[data-edit-save]").onclick=async()=>{
         const text=editor.querySelector("textarea").value.trim();
-        if(!text)return;
+        const removeAttachment = editor.querySelector("[data-remove-fan-attachment]")?.checked === true;
+        const replacement = editor.querySelector("[data-replace-fan-attachment]")?.files?.[0] || null;
+        if(!text && !removeAttachment && !replacement && !message.voicePath && !message.imagePath)return;
         const saveButton=editor.querySelector("[data-edit-save]");
         saveButton.disabled=true;
+        let replacementRef = null;
         try{
-          await db.collection("match_chats").doc(String(selectedMatch.id))
-            .collection("messages").doc(message.id).update({
-              text: message.imagePath
-                ? `__FAN_IMAGE__:${message.imagePath}\n${text}`
+          const messageRef = db.collection("match_chats").doc(String(selectedMatch.id))
+            .collection("messages").doc(message.id);
+          if (removeAttachment && !text) {
+            if (message.voicePath) await storage.ref(message.voicePath).delete().catch(() => {});
+            if (message.imagePath) await storage.ref(message.imagePath).delete().catch(() => {});
+            await messageRef.delete();
+            return;
+          }
+          let replacementPath = "";
+          if (replacement && message.voicePath) {
+            const uploaded = await uploadFanChatVoice({
+              blob: replacement,
+              mime: replacement.type
+            });
+            replacementPath = uploaded.path;
+            replacementRef = uploaded.ref;
+          } else if (replacement && message.imagePath) {
+            const uploaded = await uploadFanChatPhoto(replacement, false);
+            replacementPath = uploaded.path;
+            replacementRef = uploaded.ref;
+          }
+          await messageRef.update({
+              ...(removeAttachment ? {} : {}),
+              text: !removeAttachment && message.imagePath
+                ? `__FAN_IMAGE__:${replacementPath || message.imagePath}\n${text}`
                 : text,
+              ...(removeAttachment && message.voicePath
+                ? { voicePath: firebase.firestore.FieldValue.delete() }
+                : replacementPath && message.voicePath
+                  ? { voicePath: replacementPath }
+                  : {}),
               edited:true,
               editedAt:firebase.firestore.FieldValue.serverTimestamp(),
               editedBy:currentUser.uid
             });
+          if ((removeAttachment || replacementPath) && message.voicePath) {
+            await storage.ref(message.voicePath).delete().catch(() => {});
+          }
+          if ((removeAttachment || replacementPath) && message.imagePath) {
+            await storage.ref(message.imagePath).delete().catch(() => {});
+          }
           const state=fanMessageState();
           delete state[message.id]?.text;
           saveFanMessageState(state);
         }catch(error){
+          if (replacementRef) {
+            await replacementRef.delete().catch(() => {});
+          }
           alert(error.message||"The message could not be edited.");
           saveButton.disabled=false;
         }
       };
-      textNode.replaceWith(editor);
+      anchor.replaceWith(editor);
       editor.querySelector("textarea").focus();
     }
     async function reportFanMessage(message,label){
@@ -5389,7 +5588,20 @@
     function replyWithEmoji(id,name,emoji,text){if(!currentUser)return openAuth();setReply(id,name,text);chatMessage.value=emoji;chatMessage.focus()}
     async function deleteMatchMessage(messageId){
       if(!currentUser||!selectedMatch||!confirm("Delete this message for everyone?"))return;
-      try{await db.collection("match_chats").doc(String(selectedMatch.id)).collection("messages").doc(messageId).delete()}
+      try{
+        const ref = db.collection("match_chats").doc(String(selectedMatch.id))
+          .collection("messages").doc(messageId);
+        const snapshot = await ref.get();
+        const message = snapshot.data() || {};
+        if (!snapshot.exists || (message.authorId !== currentUser.uid &&
+            currentUser.uid !== OWNER_UID)) {
+          throw new Error("You can only delete your own message.");
+        }
+        const imagePath = parseFanChatMessage(message.text || "").imagePath;
+        await ref.delete();
+        if (message.voicePath) await storage.ref(message.voicePath).delete().catch(() => {});
+        if (imagePath) await storage.ref(imagePath).delete().catch(() => {});
+      }
       catch(error){alert(error.message||"The message could not be deleted.")}
     }
     function clearReply(){replyTarget=null;replyContext.hidden=true;replyContext.textContent=""}
@@ -5410,7 +5622,8 @@
         fanChatPhotoStatus.textContent = "Choose a match before sending a Fan Chat message.";
         return;
       }
-      if (!typedText && !recordChunks.length && !fanChatPendingPhoto) {
+      if (!typedText && !recordChunks.length && !fanChatPendingPhoto &&
+          !fanChatPendingVoice) {
         fanChatPhotoStatus.textContent = "Add a message or choose a picture before sending.";
         return;
       }
@@ -5422,8 +5635,10 @@
       submit.textContent = "Sending…";
       fanChatPhotoStatus.textContent = "";
       let uploadedPhotoRef = null;
+      let uploadedVoiceRef = null;
       try{
         let text = typedText;
+        let voicePath = "";
         if (fanChatPendingPhoto) {
           const uploaded = await uploadFanChatPhoto(fanChatPendingPhoto);
           uploadedPhotoRef = uploaded.ref;
@@ -5433,18 +5648,26 @@
           }
           text = `${marker}${text}`;
         }
+        if (fanChatPendingVoice) {
+          const uploaded = await uploadFanChatVoice(fanChatPendingVoice);
+          uploadedVoiceRef = uploaded.ref;
+          voicePath = uploaded.path;
+        }
         const authorName = currentProfileName ||
           currentUser.displayName ||
           currentUser.email?.split("@")[0] ||
           "Football member";
         await db.collection("match_chats").doc(String(selectedMatch.id)).collection("messages").add({
           authorId:currentUser.uid,authorName,text,createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+          ...(voicePath ? { voicePath } : {}),
           ...(replyTarget ? {replyTo:replyTarget} : {})
         });
         chatMessage.value=""; clearReply();
         clearFanChatPhoto();
+        clearFanChatVoice();
       }catch(error){
         if (uploadedPhotoRef) await uploadedPhotoRef.delete().catch(() => {});
+        if (uploadedVoiceRef) await uploadedVoiceRef.delete().catch(() => {});
         const message = error.message || "The message could not be sent.";
         fanChatPhotoStatus.textContent = `Send failed: ${message}`;
         console.error("Fan Chat message could not be sent.", error);
@@ -5492,12 +5715,23 @@
       document.getElementById("removeFanChatPhoto").onclick = clearFanChatPhoto;
       return true;
     }
-    async function uploadFanChatPhoto(file) {
+    async function uploadFanChatPhoto(file, showPreview = true) {
       if (!currentUser?.uid) {
         throw new Error("Sign in again before uploading a picture.");
       }
-      const previewValid = previewFanChatPhoto(file);
-      if (!previewValid) {
+      const allowed = {
+        "image/jpeg": ["jpg", "jpeg"],
+        "image/png": ["png"],
+        "image/webp": ["webp"],
+        "image/gif": ["gif"]
+      };
+      const originalExtension = String(file?.name || "").split(".").pop().toLowerCase();
+      const originalType = String(file?.type || "").toLowerCase();
+      if (!allowed[originalType]?.includes(originalExtension) ||
+          file.size <= 0 || file.size > 5 * 1024 * 1024) {
+        throw new Error("Choose a JPG, PNG, WebP, or GIF picture smaller than 5 MB.");
+      }
+      if (showPreview && !previewFanChatPhoto(file)) {
         throw new Error(fanChatPhotoStatus.textContent || "Choose a valid picture.");
       }
       const contentType = String(file.type || "").toLowerCase();
@@ -5523,6 +5757,63 @@
       const file = event.target.files?.[0];
       if (file) previewFanChatPhoto(file);
     };
+    function clearFanChatVoice() {
+      if (fanChatVoiceObjectUrl) URL.revokeObjectURL(fanChatVoiceObjectUrl);
+      fanChatVoiceObjectUrl = "";
+      fanChatPendingVoice = null;
+      fanChatVoicePreview.replaceChildren();
+      fanChatVoicePreview.hidden = true;
+    }
+    function stageFanChatVoice(blob, mime) {
+      recordChunks = [];
+      if (fanChatVoiceObjectUrl) URL.revokeObjectURL(fanChatVoiceObjectUrl);
+      fanChatPendingVoice = { blob, mime };
+      fanChatVoiceObjectUrl = URL.createObjectURL(blob);
+      fanChatVoicePreview.hidden = false;
+      fanChatVoicePreview.innerHTML =
+        `<div class="fan-audio-player"><button type="button" data-fan-audio-toggle aria-label="Play voice note preview">▶</button><input type="range" min="0" max="100" value="0" step=".1" data-fan-audio-progress aria-label="Voice note preview progress"><span class="fan-audio-time" data-fan-audio-time>0:00 / 0:00</span><audio preload="metadata"></audio></div><button class="secondary" type="button" id="discardFanChatVoice">Remove</button><button class="primary" type="button" id="sendFanChatVoice">Send</button>`;
+      const audio = fanChatVoicePreview.querySelector("audio");
+      audio.src = fanChatVoiceObjectUrl;
+      const sync = () => {
+        const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+        const progress = fanChatVoicePreview.querySelector("[data-fan-audio-progress]");
+        const toggle = fanChatVoicePreview.querySelector("[data-fan-audio-toggle]");
+        progress.max = String(duration || 100);
+        progress.value = String(audio.currentTime || 0);
+        fanChatVoicePreview.querySelector("[data-fan-audio-time]").textContent =
+          `${fanMediaDuration(audio.currentTime)} / ${fanMediaDuration(duration)}`;
+        toggle.textContent = audio.paused ? "▶" : "Ⅱ";
+      };
+      audio.addEventListener("loadedmetadata", sync);
+      audio.addEventListener("timeupdate", sync);
+      audio.addEventListener("play", sync);
+      audio.addEventListener("pause", sync);
+      fanChatVoicePreview.querySelector("[data-fan-audio-toggle]").onclick = () =>
+        audio.paused ? audio.play().catch(() => {}) : audio.pause();
+      fanChatVoicePreview.querySelector("[data-fan-audio-progress]").oninput = event =>
+        audio.currentTime = Number(event.target.value) || 0;
+      document.getElementById("discardFanChatVoice").onclick = clearFanChatVoice;
+      document.getElementById("sendFanChatVoice").onclick = () =>
+        sendMatchMessage({ preventDefault() {}, currentTarget: chatForm });
+    }
+    async function uploadFanChatVoice(voice) {
+      if (!currentUser?.uid) throw new Error("Sign in again before uploading a voice note.");
+      const contentType = String(voice?.mime || voice?.blob?.type || "").toLowerCase();
+      if (!["audio/webm", "audio/mp4"].includes(contentType)) {
+        throw new Error("Choose a WebM or MP4 voice note.");
+      }
+      const timestamp = Date.now();
+      const extension = contentType.includes("webm") ? "webm" : "mp4";
+      const path =
+        `match_voice_notes/${selectedMatch.id}/${currentUser.uid}_${timestamp}.${extension}`;
+      const ref = storage.ref(path);
+      const snapshot = await ref.put(voice.blob, { contentType });
+      if (String(snapshot.metadata?.contentType || "").toLowerCase() !== contentType) {
+        await ref.delete().catch(() => {});
+        throw new Error("The voice note content type is invalid.");
+      }
+      return { ref, path };
+    }
     voiceRecordButton.onclick = async () => {
       if (!currentUser) return openAuth();
       if (!selectedMatch) return;
@@ -5540,19 +5831,7 @@
           chatRecordStatus.textContent="";
           const blob=new Blob(recordChunks,{type:mime});
           if(!blob.size||blob.size>2*1024*1024)return alert("Voice note is empty or larger than 2MB.");
-          const timestamp=Date.now(), ext=mime.includes("webm")?"webm":"mp4";
-          const path=`match_voice_notes/${selectedMatch.id}/${currentUser.uid}_${timestamp}.${ext}`;
-          const ref=storage.ref(path);
-          await ref.put(blob,{contentType:mime});
-          const authorName=currentProfileName||
-            currentUser.displayName||
-            currentUser.email?.split("@")[0]||
-            "Football member";
-          await db.collection("match_chats").doc(String(selectedMatch.id)).collection("messages").add({
-            authorId:currentUser.uid,authorName,text:"",voicePath:path,createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-            ...(replyTarget?{replyTo:replyTarget}:{})
-          });
-          clearReply();
+          stageFanChatVoice(blob, mime);
         };
         recorder.start(); recordTimer=setTimeout(()=>recorder.state==="recording"&&recorder.stop(),30000);
       } catch(error){chatRecordStatus.textContent=error.message}

@@ -469,11 +469,16 @@ service cloud.firestore {
       allow update: if signedIn()
         && (request.auth.uid == resource.data.authorId || ownerAdmin())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'text', 'edited', 'editedAt', 'editedBy'
+          'text', 'voicePath', 'edited', 'editedAt', 'editedBy'
         ])
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() < 300
+        && (!request.resource.data.keys().hasAny(['voicePath'])
+          || (request.resource.data.voicePath is string
+            && request.resource.data.voicePath.matches(
+              '^match_voice_notes/' + matchId + '/' + request.auth.uid + '_[0-9]+\\.(webm|mp4)$'
+            )))
         && request.resource.data.edited == true
         && request.resource.data.editedAt == request.time
         && request.resource.data.editedBy == request.auth.uid;
