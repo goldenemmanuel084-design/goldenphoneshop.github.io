@@ -39,6 +39,7 @@ function setup() {
   };
   const context = {
     currentUser: { uid: "alice" }, notificationsUnsubscribe: null,
+    followedMemberIds: new Set(),
     inAppNotifications: [], notificationLoadState: "idle", notificationLimit: 50,
     notificationSubscriptionRevision: 0, products: [],
     document: { getElementById: element }, firebaseFirestore: query,
@@ -92,6 +93,21 @@ test("account, chat and listing notifications route to their relevant views", as
     data: () => ({ title: "Phone" }) });
   await context.openInAppNotification("listing");
   assert.deepEqual(actions, ["read", "escrow", "read", "chat", "select", "read", "marketplace", "product"]);
+});
+
+test("follow notifications show a one-tap Follow Back action", () => {
+  const { context, callbacks, element } = setup();
+  context.subscribeToNotifications();
+  callbacks[0].success({ docs: [
+    { id: "follow", data: () => ({
+      type: "follow", title: "New follower", message: "Alice followed you.",
+      actorUid: "bob", targetUid: "alice", read: false
+    }) }
+  ] });
+  assert.match(element("inAppNotificationList").innerHTML, /Follow Back/);
+  context.followedMemberIds.add("bob");
+  context.renderInAppNotifications();
+  assert.doesNotMatch(element("inAppNotificationList").innerHTML, /Follow Back/);
 });
 
 test("follow button renders the actual member role and the following state", () => {

@@ -23441,9 +23441,14 @@ window.addEventListener('load', initializeFirebaseAuth, { once: true });
                     ? notification.createdAt.toDate().toLocaleString()
                     : 'Just now';
                 const isUnread = !notification.readAt;
+                const canFollowBack = notification.type === 'follow' &&
+                    typeof notification.actorUid === 'string' &&
+                    notification.actorUid !== currentUser.uid &&
+                    !followedMemberIds.has(notification.actorUid);
                 return `
-                    <button type="button"
+                    <article role="button" tabindex="0"
                         onclick="openInAppNotification(this.dataset.notificationId)"
+                        onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openInAppNotification(this.dataset.notificationId); }"
                         data-notification-id="${escapeHtml(notification.id)}"
                         class="w-full rounded-xl border ${isUnread ? 'border-gold/50 bg-gold/5' : 'border-darkBorder bg-darkBg'} p-4 text-left transition hover:border-gold/60">
                         <span class="flex items-start justify-between gap-3">
@@ -23454,7 +23459,8 @@ window.addEventListener('load', initializeFirebaseAuth, { once: true });
                             </span>
                             ${isUnread ? '<span class="flex-shrink-0 rounded-full bg-gold px-2 py-1 text-[9px] font-extrabold text-black">NEW</span>' : ''}
                         </span>
-                    </button>
+                        ${canFollowBack ? `<button type="button" onclick="event.stopPropagation(); followBackFromNotification('${escapeHtml(notification.id)}', this)" class="mt-3 rounded-lg gold-gradient-bg px-3 py-2 text-[10px] font-extrabold text-black">Follow Back</button>` : ''}
+                    </article>
                 `;
             }).join('') + (inAppNotifications.length === notificationLimit
                 ? '<button type="button" onclick="loadOlderNotifications()" class="w-full rounded-xl border border-darkBorder p-3 text-xs font-bold text-gold">Load older notifications</button>'
@@ -23464,6 +23470,40 @@ window.addEventListener('load', initializeFirebaseAuth, { once: true });
         function loadOlderNotifications() {
             notificationLimit += 50;
             subscribeToNotifications(false);
+        }
+
+        async function followBackFromNotification(notificationId, button) {
+            if (!currentUser) return openAuthModal('signin');
+            const notification = inAppNotifications.find(item =>
+                item.id === notificationId);
+            const actorUid = notification?.actorUid;
+            if (!actorUid || actorUid === currentUser.uid) return;
+            button.disabled = true;
+            button.textContent = 'Following…';
+            try {
+                const snapshot = await firebaseFirestore.collection('users')
+                    .doc(actorUid).get();
+                if (!snapshot.exists) throw new Error('This member is no longer available.');
+                const profile = snapshot.data() || {};
+                const followed = await toggleMemberFollow(
+                    actorUid,
+                    profile.name || notification.actorName || 'Marketplace member',
+                    profile.role === 'Vendor' ? 'Vendor' : 'Buyer'
+                );
+                if (!followed) throw new Error('Follow Back could not be saved.');
+                if (!notification.readAt) {
+                    await firebaseFirestore.collection('users').doc(currentUser.uid)
+                        .collection('notifications').doc(notificationId)
+                        .update({ readAt: firebase.firestore.FieldValue.serverTimestamp() });
+                }
+                renderInAppNotifications();
+                showToast('Followed back. You are now friends.', 'success');
+            } catch (error) {
+                console.error('Unable to follow back from notification.', error);
+                button.disabled = false;
+                button.textContent = 'Follow Back';
+                showToast(error.message || 'Follow Back could not be saved.', 'error');
+            }
         }
 
         function subscribeToNotifications(resetLimit = true) {
@@ -28637,9 +28677,11 @@ window.addEventListener('load', initializeFirebaseAuth, { once: true });
                     (activeAccountSection === 'followers' || activeAccountSection === 'following')) {
                     loadPublicProfileStats(currentUser.uid, true);
                 }
+                return true;
             } catch (error) {
                 console.error('Unable to update followed member.', error);
                 showToast('Your follow preference could not be saved. Check your connection and Firebase setup.', 'error');
+                return false;
             }
         }
 

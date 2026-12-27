@@ -113,8 +113,14 @@ test("chat and follow notifications go only to their intended recipient and retr
   assert.equal(notifications(docs, "alice").length, 0);
   await assert.rejects(handlers.message({ ...message, data: snapshot({ senderUid: "outsider" }) }), /participants/);
   await handlers.follower({ id: "follow", time: message.time,
-    params: { userId: "bob", followerId: "alice" }, data: snapshot({ followerUid: "alice" }) });
-  assert.equal(notifications(docs, "bob")[1].type, "follow");
+    params: { userId: "bob", followerId: "alice" }, data: snapshot({
+      followerUid: "alice", followerName: "Alice", followerRole: "Buyer"
+    }) });
+  const followNotice = notifications(docs, "bob")[1];
+  assert.equal(followNotice.type, "follow");
+  assert.equal(followNotice.targetUid, "bob");
+  assert.equal(followNotice.actorUid, "alice");
+  assert.equal(followNotice.read, false);
 });
 
 test("order and payout updates notify participants only when status changes", async () => {

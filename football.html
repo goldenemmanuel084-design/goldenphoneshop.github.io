@@ -151,6 +151,11 @@
     .fan-photo-preview button{margin-left:auto;border:1px solid #5b2630;border-radius:999px;background:#31151b;color:#ffb7be}
     .fan-photo-status{flex:0 0 auto;margin:0;padding:0 .65rem;background:#11151b;color:#f4a7ad;font-size:.68rem}
     .fan-message-photo{display:block;width:min(100%,360px);max-height:360px;margin-top:.45rem;border-radius:.65rem;background:#000;object-fit:contain}
+    .fan-follow-button{display:inline-flex;align-items:center;margin-left:.45rem;border:1px solid #4b5665;border-radius:999px;background:#20262e;padding:.18rem .45rem;color:#dce4ee;font-size:.6rem;font-weight:800;vertical-align:middle}
+    .fan-follow-button.is-following{border-color:#b99131;background:#2b2515;color:#f5d36b}
+    .fan-follow-button.is-friend{border-color:#2f8e69;background:#102d25;color:#7ee2b8}
+    .fan-follow-button.is-follower{border-color:#3b82b7;background:#12273b;color:#8fcaff}
+    .fan-follow-button:disabled{display:none}
     @media(max-width:760px){.official-video-composer-grid{grid-template-columns:1fr}.official-video-thumb{height:125px}.official-video-sound-button{min-width:44px}}
     @media(max-width:760px){.top>nav .marketplace-link{display:none}.brand-cluster{gap:.25rem}.brand .header-spinner{display:none}.brand>span{max-width:64px}.top .header-cart{width:28px;height:28px;font-size:.78rem}.user-box{padding:.12rem}.header-icon{width:26px;height:26px;font-size:.72rem}.user-box #accountButton.account-user-chip{padding:.15rem}.user-box .account-user-name{max-width:44px}.user-box .account-user-avatar{width:24px;height:24px}}
     .football-brand-showcase{margin:0!important;padding-bottom:.75rem;border-radius:0!important}
@@ -623,6 +628,10 @@
     let footballSharedChannelOpened = false;
     let fanChatPendingPhoto = null;
     let fanChatPhotoObjectUrl = "";
+    const fanChatFollowingIds = new Set();
+    const fanChatFollowerIds = new Set();
+    let fanChatFollowingUnsubscribe = null;
+    let fanChatFollowersUnsubscribe = null;
     let channelVideoObserver = null;
     let channelVideoScrollRoot = null;
     let channelVideoFallbackFrame = 0;
@@ -864,6 +873,7 @@
       ));
       footballProfileUnsubscribe?.();
       footballProfileUnsubscribe = null;
+      subscribeFootballFanRelationships();
       renderFootballAccountChip(
         currentUser?.displayName || currentUser?.email?.split("@")[0] || "",
         [
@@ -986,6 +996,101 @@
 
     function blockedFootballUsersKey() {
       return `goldenEagle_blockedFootballUsers:${currentUser?.uid || "guest"}`;
+    }
+    function subscribeFootballFanRelationships() {
+      fanChatFollowingUnsubscribe?.();
+      fanChatFollowersUnsubscribe?.();
+      fanChatFollowingUnsubscribe = fanChatFollowersUnsubscribe = null;
+      fanChatFollowingIds.clear();
+      fanChatFollowerIds.clear();
+      if (!currentUser) {
+        updateFanChatRelationshipButtons();
+        return;
+      }
+      const uid = currentUser.uid;
+      fanChatFollowingUnsubscribe = db.collection("users").doc(uid)
+        .collection("following").onSnapshot(snapshot => {
+          if (currentUser?.uid !== uid) return;
+          fanChatFollowingIds.clear();
+          snapshot.docs.forEach(doc => fanChatFollowingIds.add(doc.id));
+          updateFanChatRelationshipButtons();
+        }, error => console.error("Unable to load Fan Chat following state.", error));
+      fanChatFollowersUnsubscribe = db.collection("users").doc(uid)
+        .collection("followers").onSnapshot(snapshot => {
+          if (currentUser?.uid !== uid) return;
+          fanChatFollowerIds.clear();
+          snapshot.docs.forEach(doc => fanChatFollowerIds.add(doc.id));
+          updateFanChatRelationshipButtons();
+        }, error => console.error("Unable to load Fan Chat follower state.", error));
+    }
+    function fanChatRelationshipLabel(memberUid) {
+      const following = fanChatFollowingIds.has(memberUid);
+      const follower = fanChatFollowerIds.has(memberUid);
+      if (following && follower) return "Friends";
+      if (following) return "Following";
+      if (follower) return "Followers";
+      return "Follow";
+    }
+    function updateFanChatRelationshipButtons() {
+      document.querySelectorAll("[data-fan-follow-uid]").forEach(button => {
+        const label = fanChatRelationshipLabel(button.dataset.fanFollowUid);
+        button.textContent = label;
+        button.classList.toggle("is-friend", label === "Friends");
+        button.classList.toggle("is-following", label === "Following");
+        button.classList.toggle("is-follower", label === "Followers");
+        button.disabled = !currentUser || button.dataset.fanFollowUid === currentUser.uid;
+      });
+    }
+    async function toggleFanChatFollow(memberUid, memberName) {
+      if (!currentUser) return openAuth();
+      if (!memberUid || memberUid === currentUser.uid) return;
+      try {
+        const profileSnapshot = await db.collection("users").doc(memberUid).get();
+        if (!profileSnapshot.exists) throw new Error("This member is no longer available.");
+        const profile = profileSnapshot.data() || {};
+        const myProfile = await db.collection("users").doc(currentUser.uid).get();
+        if (!myProfile.exists) throw new Error("Your account profile could not be loaded.");
+        const myRole = String(myProfile.data()?.role || currentUser.role || "Buyer")
+          .toLowerCase() === "vendor" ? "Vendor" : "Buyer";
+        const memberRole = String(profile.role || "Buyer").toLowerCase() === "vendor"
+          ? "Vendor" : "Buyer";
+        const followingRef = db.collection("users").doc(currentUser.uid)
+          .collection("following").doc(memberUid);
+        const followerRef = db.collection("users").doc(memberUid)
+          .collection("followers").doc(currentUser.uid);
+        await db.runTransaction(async transaction => {
+          const [following, follower] = await Promise.all([
+            transaction.get(followingRef),
+            transaction.get(followerRef)
+          ]);
+          if (following.exists) {
+            transaction.delete(followingRef);
+            transaction.delete(followerRef);
+            return;
+          }
+          const timestamp = firebase.firestore.FieldValue.serverTimestamp();
+          transaction.set(followingRef, {
+            memberUid,
+            memberName: String(memberName || profile.name || "Marketplace member")
+              .slice(0, 120),
+            memberRole,
+            createdAt: timestamp
+          });
+          if (!follower.exists) {
+            transaction.set(followerRef, {
+              followerUid: currentUser.uid,
+              followerName: String(myProfile.data()?.name || currentProfileName ||
+                currentUser.displayName || currentUser.email?.split("@")[0] ||
+                "Marketplace member").slice(0, 120),
+              followerRole: myRole,
+              createdAt: timestamp
+            });
+          }
+        });
+      } catch (error) {
+        console.error("Unable to update Fan Chat follow state.", error);
+        alert(error.message || "The follow preference could not be saved.");
+      }
     }
     function loadBlockedFootballUsers() {
       blockedFootballUserIds.clear();
@@ -1241,7 +1346,11 @@
     }
     async function createFootballChannel(event) {
       event.preventDefault();
-      if (!currentUser) return openAuth();
+      if (!currentUser) {
+        fanChatPhotoStatus.textContent = "Sign in before sending a Fan Chat message.";
+        openAuth();
+        return;
+      }
       const name = newChannelName.value.trim();
       const description = newChannelDescription.value.trim();
       const category = newChannelCategory.value;
@@ -5111,7 +5220,7 @@
           const createdAtMs=msg.createdAt?.toMillis?.()||0;
           return `<div id="message-${escapeHtml(doc.id)}" class="msg ${own ? "mine" : ""}" data-message-context="${encodeURIComponent(JSON.stringify({id:doc.id,authorId:msg.authorId||"",authorName:msg.authorName||"",text:displayed,imagePath:parsed.imagePath,voicePath:msg.voicePath||"",createdAtMs}))}">
             ${msg.replyTo ? `<button type="button" class="reply" onclick="jumpToMessage('${escapeHtml(msg.replyTo.id)}')"><strong>${escapeHtml(msg.replyTo.senderName)}</strong><br>${escapeHtml(msg.replyTo.textPreview)}</button>` : ""}
-            <strong>${escapeHtml(msg.authorName)}</strong> ${vipProfileCache.get(msg.authorId) ? '<span class="vip-badge">VIP</span>' : ""}${msg.edited ? '<span class="channel-message-edited">(edited)</span>' : ""}<br>${displayed ? `<span data-fan-message-text>${escapeHtml(displayed)}</span>` : ""}
+            <strong>${escapeHtml(msg.authorName)}</strong>${msg.authorId && msg.authorId !== currentUser?.uid ? `<button class="fan-follow-button" type="button" data-fan-follow-uid="${escapeHtml(msg.authorId)}" data-fan-follow-name="${escapeHtml(msg.authorName || "Marketplace member")}">${fanChatRelationshipLabel(msg.authorId)}</button>` : ""} ${vipProfileCache.get(msg.authorId) ? '<span class="vip-badge">VIP</span>' : ""}${msg.edited ? '<span class="channel-message-edited">(edited)</span>' : ""}<br>${displayed ? `<span data-fan-message-text>${escapeHtml(displayed)}</span>` : ""}
             ${parsed.imagePath ? `<img class="fan-message-photo" data-fan-image-path="${escapeHtml(parsed.imagePath)}" alt="Fan chat photo" loading="lazy">` : ""}
             ${msg.voicePath ? `<audio controls preload="none" class="voice-wave" data-voice-path="${escapeHtml(msg.voicePath)}"></audio>` : ""}
             <div class="fan-reaction-counts" data-fan-reactions="${escapeHtml(doc.id)}">${fanMessageReactionHtml(doc.id)}</div>
@@ -5130,6 +5239,15 @@
           }
         });
         matchChat.querySelectorAll("[data-message-context]").forEach(enableFanMessageMenu);
+        matchChat.querySelectorAll("[data-fan-follow-uid]").forEach(button =>
+          button.onclick = event => {
+            event.stopPropagation();
+            if (button.disabled) return;
+            toggleFanChatFollow(
+              button.dataset.fanFollowUid,
+              button.dataset.fanFollowName
+            );
+          });
         matchChat.scrollTop = matchChat.scrollHeight;
       });
     }
@@ -5280,12 +5398,29 @@
     async function sendMatchMessage(event) {
       event.preventDefault();
       if (!currentUser) return openAuth();
+      if (!currentUser.uid) {
+        fanChatPhotoStatus.textContent =
+          "Your signed-in account is unavailable. Sign in again before sending.";
+        return;
+      }
       const submit=event.currentTarget.querySelector('button[type="submit"]');
       if(submit.disabled)return;
       const typedText = chatMessage.value.trim();
-      if (!selectedMatch || (!typedText && !recordChunks.length && !fanChatPendingPhoto)) return;
-      if (typedText.length >= 300) return;
+      if (!selectedMatch) {
+        fanChatPhotoStatus.textContent = "Choose a match before sending a Fan Chat message.";
+        return;
+      }
+      if (!typedText && !recordChunks.length && !fanChatPendingPhoto) {
+        fanChatPhotoStatus.textContent = "Add a message or choose a picture before sending.";
+        return;
+      }
+      if (typedText.length >= 300) {
+        fanChatPhotoStatus.textContent = "Messages must be shorter than 300 characters.";
+        return;
+      }
       submit.disabled=true;
+      submit.textContent = "Sending…";
+      fanChatPhotoStatus.textContent = "";
       let uploadedPhotoRef = null;
       try{
         let text = typedText;
@@ -5310,8 +5445,13 @@
         clearFanChatPhoto();
       }catch(error){
         if (uploadedPhotoRef) await uploadedPhotoRef.delete().catch(() => {});
-        alert(error.message||"The message could not be sent.");
-      }finally{submit.disabled=false}
+        const message = error.message || "The message could not be sent.";
+        fanChatPhotoStatus.textContent = `Send failed: ${message}`;
+        console.error("Fan Chat message could not be sent.", error);
+      }finally{
+        submit.disabled=false;
+        submit.textContent = "Send";
+      }
     }
     function clearFanChatPhoto() {
       if (fanChatPhotoObjectUrl) URL.revokeObjectURL(fanChatPhotoObjectUrl);
@@ -5353,6 +5493,9 @@
       return true;
     }
     async function uploadFanChatPhoto(file) {
+      if (!currentUser?.uid) {
+        throw new Error("Sign in again before uploading a picture.");
+      }
       const previewValid = previewFanChatPhoto(file);
       if (!previewValid) {
         throw new Error(fanChatPhotoStatus.textContent || "Choose a valid picture.");

@@ -29,7 +29,12 @@ function createNotifications({ db, FieldPath, Timestamp }) {
         event.params.followerId === event.params.userId) return;
     await notify(event.params.userId, event, {
       type: "follow", title: "New follower",
-      message: "A marketplace member started following you."
+      message: `${String(data.followerName || "A marketplace member").slice(0, 120)} started following you.`,
+      targetUid: event.params.userId,
+      actorUid: event.params.followerId,
+      actorName: String(data.followerName || "Marketplace member").slice(0, 120),
+      actorRole: data.followerRole === "Vendor" ? "Vendor" : "Buyer",
+      read: false
     });
   }
 

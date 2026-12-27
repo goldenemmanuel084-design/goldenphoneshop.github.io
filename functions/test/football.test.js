@@ -491,6 +491,12 @@ test("football channels provide responsive directory, creation, and member contr
  assert.match(html, /id="fanChatHeaderWallpaperButton"/);
  assert.match(html, /height:100dvh/);
  assert.match(html, /id="fanChatPhotoInput"/);
+ assert.match(html, /fanChatFollowingIds/);
+ assert.match(html, /fanChatFollowerIds/);
+ assert.match(html, /fanChatRelationshipLabel/);
+ assert.match(html, /data-fan-follow-uid/);
+ assert.match(html, /Send failed:/);
+ assert.match(html, /Your signed-in account is unavailable/);
  assert.match(html, /accept="image\/\*"/);
  assert.match(html, /Pictures only: choose a JPG, PNG, WebP, or GIF image\. Videos are not supported\./);
  assert.match(html, /parseFanChatMessage/);
